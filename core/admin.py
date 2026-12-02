@@ -1,17 +1,19 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.admin import UserAdmin
 from .models import (
     User, Customer, Service, ServicePrice, PriceAuditLog,
     Voucher, Order, OrderItem, PaymentTransaction, ShiftReconciliation
 )
 
-
 @admin.register(User)
-class CustomUserAdmin(BaseUserAdmin):
-    list_display = ('username', 'account_id', 'full_name', 'role', 'account_status', 'is_active')
-    list_filter = ('role', 'account_status')
-    fieldsets = BaseUserAdmin.fieldsets + (
-        ('Thông tin phân quyền nội bộ', {'fields': ('full_name', 'role', 'account_status')}),
+class CustomUserAdmin(UserAdmin):
+    list_display = ('account_id', 'username', 'full_name', 'role', 'is_active')
+    list_filter = ('role', 'is_active', 'is_staff')
+    search_fields = ('account_id', 'username', 'full_name', 'email')
+    readonly_fields = ('account_id',)
+
+    fieldsets = UserAdmin.fieldsets + (
+        ('Thông tin bổ sung', {'fields': ('account_id', 'full_name', 'role')}),
     )
 
 

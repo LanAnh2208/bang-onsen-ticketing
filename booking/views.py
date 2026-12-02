@@ -62,7 +62,6 @@ DEFAULT_VOUCHERS = {
 PAYMENT_METHOD_LABELS = {
     'CASH': 'Tiền mặt tại quầy',
     'BANK_TRANSFER': 'Chuyển khoản ngân hàng / VietQR',
-    'CARD': 'Thẻ ATM nội địa / Visa / Mastercard',
     'E_WALLET': 'Cổng thanh toán VNPAY',
 }
 
@@ -1998,6 +1997,13 @@ def _extract_order_qt_cccds(order_obj: Order) -> list[str]:
 
 
 def reschedule_page(request, order_code):
+    order_obj = _find_order_by_code(order_code)
+    if not order_obj:
+        messages.error(request, 'Không tìm thấy đơn vé cần đổi.')
+        return redirect('booking:lookup_ticket')
+
+    back_q, back_lookup_url = _resolve_back_lookup(request, order_obj.order_id)
+
     policy = _evaluate_48h_policy(order_obj)
     if not policy['can_exchange']:
         messages.error(request, policy['exchange_reason'])

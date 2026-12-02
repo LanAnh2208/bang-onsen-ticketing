@@ -5,11 +5,11 @@ let _lastVietQrUrl = '';
 let _posQrScanner = null;
 let _posQrScanning = false;
 
-// Cấu hình tài khoản nhận tiền VietQR động (thay bằng STK thật để quét test trên app ngân hàng)
+// Cấu hình tài khoản nhận tiền VietQR động
 const POS_VIETQR_CONFIG = {
-    bankId: 'MB',
-    accountNo: '0123456789',
-    accountName: 'BANG ONSEN SPA RESORT',
+    bankId: 'VCB',
+    accountNo: '1040178999',
+    accountName: 'TO NGOC LAN ANH',
     template: 'compact2'
 };
 

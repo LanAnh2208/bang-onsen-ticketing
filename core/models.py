@@ -7,11 +7,11 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 phone_validator = RegexValidator(
-    regex=r'^0\\d{9}$',
+    regex=r'^0\d{9}$',
     message='Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.'
 )
 cccd_validator = RegexValidator(
-    regex=r'^\\d{12}$',
+    regex=r'^\d{12}$',
     message='Số CCCD phải gồm đúng 12 chữ số.'
 )
 

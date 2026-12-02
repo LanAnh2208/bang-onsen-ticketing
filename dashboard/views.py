@@ -291,7 +291,6 @@ def staff_list(request):
     UserModel = get_user_model()
     has_role_field = any(f.name == 'role' for f in UserModel._meta.fields)
     has_full_name_field = any(f.name == 'full_name' for f in UserModel._meta.fields)
-    has_account_status_field = any(f.name == 'account_status' for f in UserModel._meta.fields)
 
     form_data = {
         'username': '',
@@ -346,8 +345,6 @@ def staff_list(request):
                     )
                 }
                 create_kwargs['role'] = role if role in valid_roles else 'RECEPTIONIST'
-            if has_account_status_field:
-                create_kwargs['account_status'] = 'Active'
 
             try:
                 new_user = UserModel(**create_kwargs)
@@ -369,8 +366,6 @@ def staff_list(request):
             else:
                 next_active = not target_user.is_active
                 target_user.is_active = next_active
-                if has_account_status_field:
-                    setattr(target_user, 'account_status', 'Active' if next_active else 'Inactive')
                 target_user.save()
                 state_text = "kích hoạt" if next_active else "tạm khóa"
                 messages.success(request, f"Đã {state_text} tài khoản {target_user.username}.")

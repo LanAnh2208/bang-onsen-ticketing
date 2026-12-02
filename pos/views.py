@@ -27,7 +27,7 @@ def _redirect_by_role(user):
 
 
 def login_view(request):
-    if request.user.is_authenticated and request.user.account_status == 'Active':
+    if request.user.is_authenticated and request.user.is_active:
         return _redirect_by_role(request.user)
 
     form = InternalLoginForm(request.POST or None)
@@ -39,7 +39,7 @@ def login_view(request):
             password = form.cleaned_data['password']
 
             existing_user = User.objects.filter(username=username).first()
-            if existing_user and existing_user.account_status != 'Active':
+            if existing_user and not existing_user.is_active:
                 error_message = 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản lý.'
             else:
                 user = authenticate(request, username=username, password=password)
@@ -78,17 +78,17 @@ def _get_remaining_capacity(service, target_date):
 
 def _evaluate_checkin_order(order, today):
     """Đánh giá trạng thái hợp lệ của vé trước khi cho Check-in."""
+    if order.ticket_status == 'VOID' or order.order_status == 'Cancelled':
+        return False, 'Vé này đã bị hủy / vô hiệu hóa.'
     if order.order_status != 'Paid':
-        return False, 'Đơn hàng chưa thanh toán hoặc đã bị hủy, không thể check-in.'
+        return False, 'Đơn hàng chưa thanh toán, không thể check-in.'
     if order.ticket_status == 'USED':
         used_time = timezone.localtime(order.checked_in_at).strftime('%H:%M %d/%m/%Y') if order.checked_in_at else ''
         return False, f'Vé này ĐÃ ĐƯỢC CHECK-IN trước đó ({used_time}). Không thể sử dụng lại.'
-    if order.ticket_status == 'CANCELLED':
-        return False, 'Vé này đã bị hủy.'
-    if order.ticket_status == 'EXCHANGED':
-        return False, 'Vé này đã được đổi sang mã vé mới. Vui lòng kiểm tra mã vé mới nhất của khách.'
+    if order.effective_ticket_status == 'EXPIRED' or order.visit_date < today:
+        return False, f'Vé đã quá hạn sử dụng (Ngày trên vé: {order.visit_date.strftime("%d/%m/%Y")}).'
     if order.visit_date != today:
-        return False, f'Vé không đúng ngày sử dụng hôm nay (Ngày trên vé: {order.visit_date.strftime("%d/%m/%Y")}).'
+        return False, f'Vé chưa đến ngày sử dụng hôm nay (Ngày trên vé: {order.visit_date.strftime("%d/%m/%Y")}).'
     return True, 'Vé hợp lệ – Sẵn sàng xác nhận Check-in / Vào cổng.'
 
 

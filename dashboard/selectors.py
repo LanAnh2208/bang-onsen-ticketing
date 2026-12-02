@@ -163,7 +163,7 @@ def get_dashboard_overview_data(
             ticket_count=Sum('total_quantity'),
             cash_total=Sum('total_amount', filter=Q(payment_method='CASH')),
             transfer_total=Sum('total_amount', filter=Q(payment_method='BANK_TRANSFER')),
-            card_ewallet_total=Sum('total_amount', filter=Q(payment_method__in=['CARD', 'E_WALLET'])),
+            card_ewallet_total=Sum('total_amount', filter=Q(payment_method='E_WALLET')),
             total_collected=Sum('total_amount'),
         )
         .order_by('-total_collected')

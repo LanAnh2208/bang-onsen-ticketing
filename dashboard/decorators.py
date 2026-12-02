@@ -11,8 +11,8 @@ def admin_required(view_func):
             return redirect('/admin-django/login/?next=' + request.path)
 
         is_active_admin = (
-            getattr(request.user, 'role', None) == 'ADMIN'
-            and getattr(request.user, 'account_status', 'Active') == 'Active'
+          (getattr(request.user, 'role', None) == 'ADMIN' or request.user.is_superuser)
+          and request.user.is_active
         )
         if not is_active_admin:
             messages.error(request, "Bạn không có quyền truy cập vào phân hệ Quản trị viên.")
